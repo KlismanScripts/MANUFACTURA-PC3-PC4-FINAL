@@ -170,6 +170,7 @@ figcaption{font:var(--fs-xs)/1.45 var(--f-mono);color:var(--dim);margin-top:.4re
 .opt.bad{background:var(--red-soft);border-color:var(--red)}
 .opt.bad span{color:var(--red)}
 .mt-exp{display:none;margin:.65rem 0 0;font-size:var(--fs-sm);line-height:1.55;background:var(--cyan-soft);border-left:3px solid var(--cyan);padding:.6rem .8rem;border-radius:0 8px 8px 0}
+.mt-q.flash{animation:qflash 1.6s ease-out}@keyframes qflash{0%{box-shadow:0 0 0 3px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
 .mt-q.graded .mt-exp,.mt-q.shown .mt-exp{display:block}
 .wt-bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:.7rem 0 calc(.5rem + env(safe-area-inset-bottom,0px));margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;z-index:5}
 .btn{background:var(--cyan);color:var(--on-accent);border:1px solid var(--cyan);padding:.55rem 1.1rem;border-radius:8px;font:700 var(--fs-sm)/1.1 var(--f-body);cursor:pointer}
@@ -1043,7 +1044,12 @@ function makeTest(box, list, opt){
   box.querySelector('.wt-send').addEventListener('click', () => {
     const pend = visible().filter(q=>!sent.has(q.id) && ans[q.id]!==undefined);
     if (!pend.length && !visible().some(q=>sent.has(q.id))){ score.className='wt-score fail'; score.textContent = 'Marca al menos una respuesta.'; return; }
-    pend.forEach(q => sent.add(q.id)); saveSent(); grade(false); updScore(); });
+    pend.forEach(q => sent.add(q.id)); saveSent(); grade(false); updScore();
+    const target = pend.find(q => ans[q.id]!==q.a) || pend[0];
+    if (target){ const qd = lst.querySelector(`.mt-q[data-id="${target.id}"]`);
+      if (qd){ const ex = qd.querySelector('.mt-exp') || qd;
+        setTimeout(() => ex.scrollIntoView({behavior:'smooth', block:'center'}), 60);
+        qd.classList.remove('flash'); void qd.offsetWidth; qd.classList.add('flash'); } } });
   box.querySelector('.wt-show').addEventListener('click', () => { grade(true); score.className='wt-score'; score.textContent='Respuestas a la vista'; });
   box.querySelector('.wt-reset').addEventListener('click', () => { ans = {}; sent = new Set(); store.set(key, ans); saveSent(); draw(); });
   draw();
